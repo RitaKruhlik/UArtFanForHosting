@@ -1,0 +1,64 @@
+@model OrganizerDashboardViewModel
+
+@{
+    ViewData["Title"] = "Organizer";
+    Func<decimal, string> priceLabel = price => price <= 0 ? "Free" : $"{price:0.##} hryvnia";
+    Func<decimal, string> valueLabel = value => $"{value:0.##} hryvnia";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_OrganizerNav" />
+        <div class="admin-content">
+            <h1>@Model.OrganizationName</h1>
+            <p class="admin-subtitle">@Model.PositionTitle</p>
+            <div class="admin-card-grid">
+                <div class="admin-stat"><span>Total exhibitions</span><strong>@Model.TotalEvents</strong></div>
+                <div class="admin-stat"><span>Total venues</span><strong>@Model.TotalVenues</strong></div>
+                <div class="admin-stat"><span>Ticket reservations</span><strong>@Model.TotalTicketReservations</strong></div>
+                <div class="admin-stat wide"><span>Reserved ticket value</span><strong>@valueLabel(Model.ReservedTicketValue)</strong></div>
+            </div>
+
+            <div class="admin-panel">
+                <h2>Recent exhibitions</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Title</th><th>Venue</th><th>Dates</th><th>Price</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RecentEvents)
+                        {
+                            <tr>
+                                <td>@item.Title</td>
+                                <td>@item.Venue?.Name</td>
+                                <td>@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>@priceLabel(item.Price)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-panel">
+                <h2>Recent reservations</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>User</th><th>Event</th><th>Venue</th><th>Date</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ticket in Model.RecentReservations)
+                        {
+                            <tr>
+                                <td>@ticket.User?.Username</td>
+                                <td>@ticket.Event?.Title</td>
+                                <td>@ticket.Event?.Venue?.Name</td>
+                                <td>@ticket.ReservationDate.ToString("MMM dd, yyyy")</td>
+                                <td>@ticket.Status</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

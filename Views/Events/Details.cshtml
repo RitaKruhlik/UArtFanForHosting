@@ -1,0 +1,133 @@
+@model UArtFan.Models.Event
+
+@{
+    ViewData["Title"] = Model.Title;
+    var isLoggedIn = Microsoft.AspNetCore.Http.SessionExtensions.GetInt32(Context.Session, "UserID").HasValue;
+    var eventImage = string.IsNullOrWhiteSpace(Model.ImageUrl)
+        ? Url.Content("~/images/exhibition.png")
+        : Model.ImageUrl;
+    var eventHours = Model.StartDate.TimeOfDay == TimeSpan.Zero && Model.EndDate.TimeOfDay == TimeSpan.Zero
+        ? "Hours to be announced"
+        : $"{Model.StartDate:HH:mm} - {Model.EndDate:HH:mm}";
+    var firstReservableDate = Model.StartDate.Date > DateTime.Today ? Model.StartDate.Date : DateTime.Today;
+    var canReserve = Model.EndDate.Date >= DateTime.Today;
+    var priceLabel = Model.Price <= 0 ? "Free" : $"{Model.Price:0.##} hryvnia";
+    var venueAddress = $"{Model.Venue?.Address}, {Model.Venue?.City}".Trim(' ', ',');
+    var googleMapsUrl = "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(string.IsNullOrWhiteSpace(venueAddress) ? Model.City : venueAddress);
+}
+
+<section class="event-detail-section">
+    <div class="event-detail-shell">
+        <div class="event-detail-media">
+            <img src="@eventImage" alt="@Model.Title" />
+        </div>
+
+        <article class="event-detail-content">
+            <p class="event-kicker">@Model.City</p>
+            <h1>@Model.Title</h1>
+
+            <div class="event-detail-meta">
+                <span>@Model.StartDate.ToString("MMM dd, yyyy") - @Model.EndDate.ToString("MMM dd, yyyy")</span>
+                <span>@eventHours</span>
+                <span>@priceLabel</span>
+            </div>
+
+            <p class="event-description">
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "More exhibition details will be added soon."
+                    : Model.Description)
+            </p>
+
+            <div class="event-location">
+                <h2>Address</h2>
+                <p>@(Model.Venue?.Name ?? "Venue to be announced")</p>
+                <p>@(Model.Venue?.Address ?? "Address to be announced")</p>
+                <p>@(Model.Venue?.City ?? Model.City)</p>
+                <a class="event-map-link" href="@googleMapsUrl" target="_blank" rel="noopener">Open address in Google Maps</a>
+            </div>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="success-message">@TempData["SuccessMessage"]</p>
+            }
+
+            @if (isLoggedIn)
+            {
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <p class="error-message">@TempData["ErrorMessage"]</p>
+                }
+
+                @if (Model.Price <= 0)
+                {
+                    <p class="success-message">This exhibition is free. No ticket reservation is needed.</p>
+                }
+                else if (canReserve)
+                {
+                    <form class="reserve-form" asp-controller="Tickets" asp-action="Reserve" asp-route-eventId="@Model.EventID" method="post">
+                        @Html.AntiForgeryToken()
+                        <label for="ticketDate">Ticket day</label>
+                        <input id="ticketDate"
+                               name="ticketDate"
+                               type="date"
+                               min="@firstReservableDate.ToString("yyyy-MM-dd")"
+                               max="@Model.EndDate.ToString("yyyy-MM-dd")"
+                               value="@firstReservableDate.ToString("yyyy-MM-dd")" />
+
+                        <label for="quantity">Tickets</label>
+                        <input id="quantity" name="quantity" type="number" min="1" max="10" value="1" />
+                        <button type="submit">Reserve ticket</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="error-message">This exhibition has already ended, so tickets can no longer be reserved.</p>
+                }
+
+                <button class="event-report-toggle" type="button" data-open-report-panel>Report exhibition</button>
+                <form class="article-report-panel" asp-controller="Events" asp-action="Report" asp-route-eventId="@Model.EventID" method="post" hidden>
+                    @Html.AntiForgeryToken()
+                    <label>Category</label>
+                    <select name="category">
+                        <option>Incorrect information</option>
+                        <option>Offensive content</option>
+                        <option>Spam</option>
+                        <option>Copyright</option>
+                        <option>Other</option>
+                    </select>
+                    <label>Details</label>
+                    <input name="reason" placeholder="Tell us what is wrong" />
+                    <button type="submit">Submit report</button>
+                </form>
+            }
+            else
+            {
+                @if (Model.Price <= 0)
+                {
+                    <p class="success-message">This exhibition is free. No ticket reservation is needed.</p>
+                }
+                else
+                {
+                    <button class="ticket-btn detail-reserve-btn" type="button" data-open-auth-modal>
+                        Reserve ticket
+                    </button>
+                }
+            }
+        </article>
+    </div>
+</section>
+
+@if (!isLoggedIn)
+{
+    <div class="auth-modal" id="auth-modal" aria-hidden="true">
+        <div class="auth-modal-panel" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+            <button class="auth-modal-close" type="button" data-close-auth-modal aria-label="Close">×</button>
+            <h2 id="auth-modal-title">Reserve with UArtFan</h2>
+            <p>Please log in or create an account to reserve tickets.</p>
+            <div class="auth-modal-actions">
+                <a asp-controller="Account" asp-action="Login">Login</a>
+                <a class="signup-btn" asp-controller="Account" asp-action="Register">Sign up</a>
+            </div>
+        </div>
+    </div>
+}

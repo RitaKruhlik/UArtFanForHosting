@@ -1,0 +1,102 @@
+@model List<UArtFan.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Profile";
+    Func<decimal, string> priceLabel = price => price <= 0 ? "Free" : $"{price:0.##} hryvnia";
+}
+
+<section class="tickets-section">
+    <div class="profile-shell">
+        <aside class="profile-sidebar">
+            <a asp-controller="Tickets" asp-action="MyTickets" class="active">My tickets</a>
+            <a asp-controller="Profile" asp-action="Edit">Account</a>
+            <a href="#">Settings</a>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit">Logout</button>
+            </form>
+        </aside>
+
+        <div class="tickets-shell">
+            <div class="tickets-header">
+                <h1>My Tickets</h1>
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <p class="success-message">@TempData["SuccessMessage"]</p>
+                }
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="tickets-grid">
+                    @foreach (var ticket in Model)
+                    {
+                        var eventHours = ticket.Event == null ||
+                            (ticket.Event.StartDate.TimeOfDay == TimeSpan.Zero && ticket.Event.EndDate.TimeOfDay == TimeSpan.Zero)
+                                ? "Hours to be announced"
+                                : $"{ticket.Event.StartDate:HH:mm} - {ticket.Event.EndDate:HH:mm}";
+
+                        <article class="ticket-card @(ticket.Status == "Cancelled" ? "is-cancelled" : "")">
+                            @if (ticket.Status == "Cancelled")
+                            {
+                                <form class="ticket-remove-form" asp-controller="Tickets" asp-action="Remove" asp-route-id="@ticket.TicketID" method="post" title="Remove cancelled ticket">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" aria-label="Remove cancelled ticket">×</button>
+                                </form>
+                            }
+
+                            <div class="ticket-qr-wrap">
+                                <img class="ticket-qr" src="/Tickets/QrCode/@ticket.TicketID" alt="Ticket QR code" />
+                                @if (ticket.Status == "Cancelled")
+                                {
+                                    <span class="ticket-cancelled-stamp">Cancelled</span>
+                                }
+                            </div>
+                            <div class="ticket-info">
+                                <h2>@ticket.Event?.Title</h2>
+                                <p>Ticket day: @ticket.ReservationDate.ToString("MMM dd, yyyy")</p>
+                                <p>Exhibition: @ticket.Event?.StartDate.ToString("MMM dd, yyyy") - @ticket.Event?.EndDate.ToString("MMM dd, yyyy")</p>
+                                <p>Opening hours: @eventHours</p>
+                                <p>@ticket.Event?.Venue?.Name</p>
+                                <p>@ticket.Event?.Venue?.Address, @ticket.Event?.Venue?.City</p>
+                                <p class="ticket-price">@priceLabel(ticket.Price)</p>
+                                <p>Status: <strong>@ticket.Status</strong></p>
+                                <p class="ticket-code">QR code: @ticket.QR_Code</p>
+
+                                <div class="ticket-actions">
+                                    @if (ticket.Status != "Cancelled")
+                                    {
+                                        <a asp-controller="Tickets" asp-action="Download" asp-route-id="@ticket.TicketID">Download PDF</a>
+                                        <form asp-controller="Tickets" asp-action="Cancel" asp-route-id="@ticket.TicketID" method="post" data-cancel-ticket-form>
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit">Cancel ticket</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-tickets">
+                    <h2>No reserved tickets yet</h2>
+                    <a asp-controller="Home" asp-action="Index">Browse exhibitions</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<div class="confirm-modal" id="cancel-ticket-modal" aria-hidden="true">
+    <div class="confirm-modal-panel" role="dialog" aria-modal="true" aria-labelledby="cancel-ticket-title">
+        <button class="confirm-modal-close" type="button" data-cancel-ticket-close aria-label="Close">×</button>
+        <h2 id="cancel-ticket-title">Cancel ticket?</h2>
+        <p>Are you sure you wish to cancel this ticket?</p>
+        <div class="confirm-modal-actions">
+            <button type="button" class="confirm-secondary" data-cancel-ticket-close>Keep ticket</button>
+            <button type="button" class="confirm-danger" data-cancel-ticket-confirm>Cancel ticket</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,408 @@
+﻿@{
+    ViewData["Title"] = "Home";
+
+    var topEvents = ViewBag.TopEvents as List<UArtFan.Models.Event>;
+    var events = ViewBag.Events as List<UArtFan.Models.Event>;
+    var recommendedEvents = ViewBag.RecommendedEvents as List<UArtFan.Models.Event>;
+    var articles = ViewBag.Articles as List<UArtFan.Models.Article>;
+    var exhibitionImage = Url.Content("~/images/exhibition.png");
+    var selectedLanguage = ViewBag.SelectedLanguage as string ?? Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "SelectedLanguage") ?? "EN";
+    var selectedCity = ViewBag.SelectedCity as string ?? Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "SelectedCity") ?? "All cities";
+    var isUkrainian = selectedLanguage == "UK";
+    var mapMarkersJson = System.Text.Json.JsonSerializer.Serialize(ViewBag.MapMarkers ?? new List<object>());
+    var mapCenterJson = System.Text.Json.JsonSerializer.Serialize(ViewBag.MapCenter ?? new { lat = 50.4501, lng = 30.5234, zoom = 5 });
+    var cityCentersJson = System.Text.Json.JsonSerializer.Serialize(ViewBag.CityCenters ?? new Dictionary<string, object>());
+    var filterTags = ViewBag.FilterTags as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var styleTags = ViewBag.StyleTags as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var onboardingTags = ViewBag.OnboardingTags as List<UArtFan.Models.Tag> ?? new List<UArtFan.Models.Tag>();
+    var showOnboarding = ViewBag.ShowOnboarding as bool? == true;
+    Func<decimal, string> priceLabel = price => price <= 0 ? (isUkrainian ? "Безкоштовно" : "Free") : $"{price:0.##} hryvnia";
+}
+
+<section class="hero-carousel">
+    @* HERO SECTION: show top events in a sliding hero banner *@
+    @if (topEvents != null && topEvents.Any())
+    {
+        <div class="hero-slides">
+            @for (int i = 0; i < topEvents.Count; i++)
+            {
+                var item = topEvents[i];
+
+                var heroImage = string.IsNullOrWhiteSpace(item.ImageUrl) ? exhibitionImage : item.ImageUrl;
+                <a class="hero-slide @(i == 0 ? "active" : "")"
+                   asp-controller="Events"
+                   asp-action="Details"
+                   asp-route-id="@item.EventID"
+                   style="background-image: url('@heroImage');">
+                    <span>@item.Title</span>
+                </a>
+            }
+        </div>
+
+        <button class="hero-arrow hero-arrow-left" onclick="changeHeroSlide(-1)">‹</button>
+        <button class="hero-arrow hero-arrow-right" onclick="changeHeroSlide(1)">›</button>
+    }
+    else
+    {
+        <div class="hero-slide active fallback-hero"></div>
+    }
+</section>
+
+@* RECOMMENDATIONS: show articles and event suggestions *@
+<section class="recommend-section" id="articles">
+    <div class="recommend-grid">
+        <div class="interest-panel">
+            <div class="panel-title">@(isUkrainian ? "Може зацікавити" : "May interest you")</div>
+
+            <div class="interest-content">
+                <button class="mini-arrow mini-arrow-left" type="button" data-interest-prev aria-label="Previous recommended exhibition">‹</button>
+
+                <div class="interest-cards" data-interest-carousel>
+                    @if (recommendedEvents != null && recommendedEvents.Any())
+                    {
+                        foreach (var item in recommendedEvents.Take(6))
+                        {
+                            var cardImage = string.IsNullOrWhiteSpace(item.ImageUrl) ? exhibitionImage : item.ImageUrl;
+                            <div class="event-card">
+                                <div class="card-image-wrap">
+                                    <a asp-controller="Events" asp-action="Details" asp-route-id="@item.EventID">
+                                        <img src="@cardImage" alt="@item.Title" />
+                                    </a>
+                                    <div class="card-menu">
+                                        <button class="card-menu-toggle" type="button" data-card-menu-toggle aria-label="Open exhibition menu">⋮</button>
+                                        <div class="card-menu-panel">
+                                            <form asp-controller="Recommendations" asp-action="NotInterestedEvent" asp-route-eventId="@item.EventID" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit">@LocalizationHelper.T(Context, "Not interested", "Не цікавить")</button>
+                                            </form>
+                                            <form asp-controller="Events" asp-action="Report" asp-route-eventId="@item.EventID" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="category" value="Other" />
+                                                <input type="hidden" name="reason" value="Reported from the home recommendation card." />
+                                                <button type="submit">@LocalizationHelper.T(Context, "Report", "Поскаржитись")</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card-body">
+                                    <h3>@item.Title</h3>
+
+                                    <div class="card-info">
+                                        <span>▣</span>
+                                        <span>@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd")</span>
+                                    </div>
+
+                                    <div class="card-info strong">
+                                        <span>✥</span>
+                                        <span>@priceLabel(item.Price)</span>
+                                    </div>
+
+                                    <a asp-controller="Events" asp-action="Details" asp-route-id="@item.EventID" class="ticket-btn">@(item.Price <= 0 ? (isUkrainian ? "Деталі" : "View details") : (isUkrainian ? "Зарезервувати" : "Reserve ticket"))</a>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <button class="mini-arrow mini-arrow-right" type="button" data-interest-next aria-label="Next recommended exhibition">›</button>
+            </div>
+        </div>
+
+            <div class="article-panel">
+                <div class="panel-title article-title">
+                    <span>@(isUkrainian ? "Статті для тебе" : "Articles for you")</span>
+                <a asp-controller="Articles" asp-action="Index" aria-label="Open blog">→</a>
+            </div>
+
+            <div class="article-list">
+                @if (articles != null && articles.Any())
+                {
+                    foreach (var article in articles)
+                    {
+                        <article class="article-item">
+                            <small>@(isUkrainian ? "Опубліковано" : "Posted") @article.PublishedAt.ToString("dd MMM yyyy")</small>
+                            <h3>
+                                <a asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">@article.Title</a>
+                            </h3>
+                            <p>
+                                @(article.ArticleText.Length > 90
+                                    ? article.ArticleText.Substring(0, 90) + "..."
+                                    : article.ArticleText)
+                            </p>
+                            <div class="card-menu article-card-menu">
+                                <button class="card-menu-toggle" type="button" data-card-menu-toggle aria-label="Open article menu">⋮</button>
+                                <div class="card-menu-panel">
+                                    <form asp-controller="Recommendations" asp-action="NotInterestedArticle" asp-route-articleId="@article.ArticleID" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit">@LocalizationHelper.T(Context, "Not interested", "Не цікавить")</button>
+                                    </form>
+                                    <form asp-controller="Articles" asp-action="Report" asp-route-articleId="@article.ArticleID" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="category" value="Other" />
+                                        <input type="hidden" name="reason" value="Reported from the home article card." />
+                                        <button type="submit">@LocalizationHelper.T(Context, "Report", "Поскаржитись")</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="browse-section" id="exhibitions">
+    <div class="browse-grid">
+        <aside class="filters">
+            <div class="filter-group is-open">
+                <button type="button" class="filter-toggle" data-filter-toggle>
+                    <span>@(isUkrainian ? "Медіум" : "Art medium")</span>
+                    <span>⌄</span>
+                </button>
+                <div class="filter-panel">
+                    @if (filterTags.Any())
+                    {
+                        foreach (var tag in filterTags)
+                        {
+                            <label class="filter-check">
+                                <input type="checkbox" value="@tag.Key.ToLowerInvariant()" data-event-filter-check="medium" />
+                                <span>@tag.Key</span>
+                                <small>@tag.Value</small>
+                            </label>
+                        }
+                    }
+                    else
+                    {
+                        <p class="filter-empty">@(isUkrainian ? "Немає активних тегів" : "No active tags yet")</p>
+                    }
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <button type="button" class="filter-toggle" data-filter-toggle>
+                    <span>@(isUkrainian ? "Стиль" : "Style theme")</span>
+                    <span>⌄</span>
+                </button>
+                <div class="filter-panel">
+                    @if (styleTags.Any())
+                    {
+                        foreach (var tag in styleTags)
+                        {
+                            <label class="filter-check">
+                                <input type="checkbox" value="@tag.Key.ToLowerInvariant()" data-event-filter-check="style" />
+                                <span>@tag.Key</span>
+                                <small>@tag.Value</small>
+                            </label>
+                        }
+                    }
+                    else
+                    {
+                        <p class="filter-empty">@(isUkrainian ? "Немає активних тегів" : "No active tags yet")</p>
+                    }
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <button type="button" class="filter-toggle" data-filter-toggle>
+                    <span>@(isUkrainian ? "Дати" : "Date range")</span>
+                    <span>⌄</span>
+                </button>
+                <div class="filter-panel">
+                    <label class="filter-field">
+                        <span>@(isUkrainian ? "Від" : "From")</span>
+                        <input type="date" data-event-filter-date="from" />
+                    </label>
+                    <label class="filter-field">
+                        <span>@(isUkrainian ? "До" : "To")</span>
+                        <input type="date" data-event-filter-date="to" />
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <button type="button" class="filter-toggle" data-filter-toggle>
+                    <span>@(isUkrainian ? "Вартість" : "Cost range")</span>
+                    <span>⌄</span>
+                </button>
+                <div class="filter-panel">
+                    <label class="filter-field">
+                        <span>@(isUkrainian ? "Мін." : "Min")</span>
+                        <input type="number" min="0" step="1" placeholder="0" data-event-filter-cost="min" />
+                    </label>
+                    <label class="filter-field">
+                        <span>@(isUkrainian ? "Макс." : "Max")</span>
+                        <input type="number" min="0" step="1" placeholder="500" data-event-filter-cost="max" />
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <div class="exhibitions-panel">
+            <div class="tabs">
+                @* EVENT FILTERS: choose date range for exhibitions *@
+                <a class="active" href="#" data-event-filter="top">@(isUkrainian ? "Топ виставки" : "Top exhibitions")</a>
+                <a href="#" data-event-filter="today">@(isUkrainian ? "Сьогодні" : "Today")</a>
+                <a href="#" data-event-filter="tomorrow">@(isUkrainian ? "Завтра" : "Tomorrow")</a>
+                <a href="#" data-event-filter="week">@(isUkrainian ? "Наступний тиждень" : "Next week")</a>
+            </div>
+
+            @* EVENTS GRID: show filtered exhibition cards *@
+            <div class="events-grid">
+                @if (events != null && events.Any())
+                {
+                    foreach (var item in events.Take(6))
+                    {
+                        var tags = string.Join(" ", item.EventTags.Select(et => et.Tag?.TagName?.ToLowerInvariant()).Where(tag => !string.IsNullOrWhiteSpace(tag)));
+                        var cardImage = string.IsNullOrWhiteSpace(item.ImageUrl) ? exhibitionImage : item.ImageUrl;
+                        <div class="event-card compact"
+                             data-event-date="@item.StartDate.ToString("yyyy-MM-dd")"
+                             data-event-end-date="@item.EndDate.ToString("yyyy-MM-dd")"
+                             data-event-price="@item.Price"
+                             data-event-tags="@tags">
+                            <div class="card-image-wrap">
+                                <a asp-controller="Events" asp-action="Details" asp-route-id="@item.EventID">
+                                    <img src="@cardImage" alt="@item.Title" />
+                                </a>
+                                <div class="card-menu">
+                                    <button class="card-menu-toggle" type="button" data-card-menu-toggle aria-label="Open exhibition menu">⋮</button>
+                                    <div class="card-menu-panel">
+                                        <form asp-controller="Recommendations" asp-action="NotInterestedEvent" asp-route-eventId="@item.EventID" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit">@LocalizationHelper.T(Context, "Not interested", "Не цікавить")</button>
+                                        </form>
+                                        <form asp-controller="Events" asp-action="Report" asp-route-eventId="@item.EventID" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="category" value="Other" />
+                                            <input type="hidden" name="reason" value="Reported from the exhibitions card." />
+                                            <button type="submit">@LocalizationHelper.T(Context, "Report", "Поскаржитись")</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-body">
+                                <h3>@item.Title</h3>
+
+                                <div class="card-info">
+                                    <span>▣</span>
+                                    <span>@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd")</span>
+                                </div>
+
+                                <div class="card-info strong">
+                                    <span>✥</span>
+                                    <span>@priceLabel(item.Price)</span>
+                                </div>
+
+                                <a asp-controller="Events" asp-action="Details" asp-route-id="@item.EventID" class="ticket-btn">@(item.Price <= 0 ? (LocalizationHelper.T(Context, "View details", "Деталі") ) : (LocalizationHelper.T(Context, "Reserve ticket", "Зарезервувати")))</a>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="map-section" id="map">
+    <div class="map-panel">
+        <div class="map-heading">
+            <h2>@(isUkrainian ? "Мапа виставок" : "Exhibition map")</h2>
+            <p data-map-location-label>@(isUkrainian ? $"Показуємо події: {selectedCity}" : $"Showing events in: {selectedCity}")</p>
+        </div>
+        <div id="uartfan-map" class="map-canvas" aria-label="UArtFan exhibitions map"></div>
+    </div>
+</section>
+
+@if (showOnboarding)
+{
+    <div class="onboarding-modal is-open">
+        <form class="onboarding-panel" asp-controller="Onboarding" asp-action="SavePreferences" method="post">
+            @Html.AntiForgeryToken()
+            <h2>@LocalizationHelper.T(Context, "What kind of art matters to you?", "Яке мистецтво вам подобається")</h2>
+            <div class="onboarding-tags">
+                @foreach (var tag in onboardingTags)
+                {
+                    <label>
+                        <input type="checkbox" name="tagIds" value="@tag.TagID" />
+                        <span>@tag.TagName</span>
+                    </label>
+                }
+            </div>
+            <div class="onboarding-actions">
+                <button type="submit">@LocalizationHelper.T(Context, "Save preferences", "Зберегти вподобання")</button>
+                <button type="submit" formaction="@Url.Action("Skip", "Onboarding")">@LocalizationHelper.T(Context, "Skip for now", "Пропустити")</button>
+            </div>
+        </form>
+    </div>
+}
+
+<script>
+    window.uArtFanMapData = @Html.Raw(mapMarkersJson);
+    window.uArtFanMapCenter = @Html.Raw(mapCenterJson);
+    window.uArtFanCityCenters = @Html.Raw(cityCentersJson);
+
+    let heroIndex = 0;
+
+    function showHeroSlide(index) {
+        const slides = document.querySelectorAll(".hero-slide");
+
+        if (slides.length === 0) return;
+
+        if (index >= slides.length) heroIndex = 0;
+        else if (index < 0) heroIndex = slides.length - 1;
+        else heroIndex = index;
+
+        slides.forEach(slide => slide.classList.remove("active"));
+        slides[heroIndex].classList.add("active");
+    }
+
+    function changeHeroSlide(direction) {
+        showHeroSlide(heroIndex + direction);
+    }
+
+    // Initialize carousel state in case slides are modified dynamically
+    try { showHeroSlide(heroIndex); } catch (e) { /* no-op */ }
+
+    // Auto-advance carousel unless user prefers reduced motion
+
+    // Auto-advance carousel unless user prefers reduced motion
+    (function(){
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) return;
+
+        const carousel = document.querySelector('.hero-carousel');
+        let heroAutoTimer = null;
+        const intervalMs = 8000;
+
+        function startHeroAuto(){
+            stopHeroAuto();
+            heroAutoTimer = setInterval(() => changeHeroSlide(1), intervalMs);
+        }
+
+        function stopHeroAuto(){
+            if (heroAutoTimer) { clearInterval(heroAutoTimer); heroAutoTimer = null; }
+        }
+
+        // Pause on hover/focus
+        if (carousel){
+            carousel.addEventListener('mouseenter', stopHeroAuto);
+            carousel.addEventListener('mouseleave', startHeroAuto);
+            carousel.addEventListener('focusin', stopHeroAuto);
+            carousel.addEventListener('focusout', startHeroAuto);
+        }
+
+        // Pause when page hidden
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopHeroAuto(); else startHeroAuto();
+        });
+
+        // Start auto-advance
+        startHeroAuto();
+    })();
+</script>
+
+@section Scripts {
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAAI_UWNhf-clnzXT2qwnkdKUCjyUoeB1A&callback=initUArtFanMap"></script>
+}

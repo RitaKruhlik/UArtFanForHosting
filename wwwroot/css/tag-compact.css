@@ -1,0 +1,15 @@
+/* Tag checkbox list compact & collapsible */
+.tag-collapsible { margin-top: 0.5rem; }
+.tag-toggle { background: transparent; border: 1px solid #ddd; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+.tag-collapsible-body { overflow: hidden; max-height: 220px; transition: max-height 0.18s ease; margin-top: 6px; }
+.tag-collapsible-body.collapsed { max-height: 0; padding: 0; }
+.tag-search { width: 100%; padding: 6px 8px; margin-bottom: 6px; box-sizing: border-box; font-size: 0.9rem; }
+.tag-checkbox-list { max-height: 200px; overflow:auto; border: 1px solid #eee; padding: 6px; border-radius: 4px; background: #fafafa; }
+.tag-checkbox { display: block; font-size: 0.88rem; padding: 4px 2px; margin: 0; }
+.tag-checkbox input[type="checkbox"] { width: 14px; height: 14px; vertical-align: middle; margin-right: 8px; transform: scale(0.95); }
+
+/* make the checkbox list visually smaller on narrow screens */
+@media (max-width: 640px) {
+  .tag-checkbox-list { max-height: 160px; }
+  .tag-checkbox input[type="checkbox"] { width: 12px; height: 12px; }
+}

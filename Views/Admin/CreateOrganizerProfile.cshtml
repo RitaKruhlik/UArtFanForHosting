@@ -1,0 +1,46 @@
+@model CreateOrganizerProfileViewModel
+
+@{
+    ViewData["Title"] = LocalizationHelper.T(Context, "Create Organization Account", "Створити обліковий запис організації");
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>@LocalizationHelper.T(Context, "Create Organizer Profile", "Створити профіль організації")</h1>
+            <form class="admin-form-panel" asp-controller="Admin" asp-action="CreateOrganizerProfile" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                <label asp-for="Username">@LocalizationHelper.T(Context, "Username", "Ім'я користувача")</label>
+                <input asp-for="Username" autocomplete="username" />
+                <span asp-validation-for="Username" class="field-validation"></span>
+
+                <label asp-for="Email">@LocalizationHelper.T(Context, "Email", "Електронна пошта")</label>
+                <input asp-for="Email" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-validation"></span>
+
+                <label asp-for="Password">@LocalizationHelper.T(Context, "Temporary password", "Тимчасовий пароль")</label>
+                <input asp-for="Password" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="field-validation"></span>
+
+                <label asp-for="OrganizationID">@LocalizationHelper.T(Context, "Organization", "Організація")</label>
+                <select asp-for="OrganizationID" asp-items="ViewBag.Organizations">
+                    <option value="">@LocalizationHelper.T(Context, "Choose organization", "Оберіть організацію")</option>
+                </select>
+                <span asp-validation-for="OrganizationID" class="field-validation"></span>
+
+                <label asp-for="PositionTitle">@LocalizationHelper.T(Context, "Position title", "Посада")</label>
+                <input asp-for="PositionTitle" />
+                <span asp-validation-for="PositionTitle" class="field-validation"></span>
+
+                <button type="submit">@LocalizationHelper.T(Context, "Create organizer profile", "Створити профіль організації")</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

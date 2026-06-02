@@ -1,0 +1,44 @@
+@model List<UArtFan.Models.Event>
+
+@{
+    ViewData["Title"] = "Admin Exhibitions";
+    Func<decimal, string> priceLabel = price => price <= 0 ? "Free" : $"{price:0.##} hryvnia";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>Exhibitions</h1>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>City</th>
+                            <th>Venue</th>
+                            <th>Organization</th>
+                            <th>Organizer</th>
+                            <th>Dates</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Title</td>
+                                <td>@item.City</td>
+                                <td>@item.Venue?.Name</td>
+                                <td>@item.Organizer?.Organization?.Name</td>
+                                <td>@item.Organizer?.User?.Username</td>
+                                <td>@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>@priceLabel(item.Price)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

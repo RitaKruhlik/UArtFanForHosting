@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+@{
+    var currentUsername = Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "Username");
+    var currentRole = Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "RoleName");
+    var currentAvatarUrl = Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "AvatarUrl") ?? Url.Content("~/images/logo.png");
+    var selectedCity = Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "SelectedCity") ?? "All cities";
+    var selectedLanguage = Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "SelectedLanguage") ?? "EN";
+    var isUkrainian = selectedLanguage == "UK";
+    var cityOptions = new[] { "Kyiv", "Kharkiv", "Lviv", "Odesa", "Dnipro", "Zaporizhzhia", "Vinnytsia", "Ivano-Frankivsk", "Chernihiv", "Uzhhorod" };
+}
+
+<html lang="@(isUkrainian ? "uk" : "en")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UArtFan</title>
+    <link rel="icon" type="image/png" href="~/images/logo.png" />
+    <link rel="shortcut icon" type="image/png" href="~/images/logo.png" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/tag-compact.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="logo-box" asp-controller="Home" asp-action="Index">
+                <img src="~/images/logo.png" alt="UArtFan" />
+            </a>
+
+            <nav class="main-nav">
+                <a href="/#exhibitions">@(isUkrainian ? "Виставки" : "Exhibitions")</a>
+                <a asp-controller="Articles" asp-action="Index">@(isUkrainian ? "Блог" : "Blog")</a>
+                @if (currentRole == "Writer" || currentRole == "Administrator")
+                {
+                    <a asp-controller="Writer" asp-action="Articles">@(isUkrainian ? "Мій блог" : "My blog")</a>
+                }
+                <a href="#site-contact">@(isUkrainian ? "Контакти" : "Contact")</a>
+            </nav>
+
+            <div class="header-tools">
+                <form class="search-container" asp-controller="Search" asp-action="Index" method="get">
+                    <button class="search-icon" type="button" aria-label="Open search" aria-expanded="false">
+                        ⌕
+                    </button>
+                    <input type="search" class="search-input" name="query" placeholder="@LocalizationHelper.T(Context, "Search...", "Пошук...")" aria-label="@LocalizationHelper.T(Context, "Search", "Пошук")" />
+                </form>
+                <form class="nav-city-form" asp-controller="Home" asp-action="SetCity" method="get">
+                    <input name="city"
+                           list="ukrainian-city-options"
+                           value="@(selectedCity == "All cities" ? "" : selectedCity)"
+                           placeholder="@(isUkrainian ? "Місто" : "City")"
+                           aria-label="Choose Ukrainian city"
+                           data-city-input />
+                    <datalist id="ukrainian-city-options">
+                        <option value="All cities">@(isUkrainian ? "Усі міста" : "All cities")</option>
+                        @foreach (var city in cityOptions)
+                        {
+                            <option value="@city"></option>
+                        }
+                    </datalist>
+                </form>
+                <form class="nav-select-form nav-language-form" asp-controller="Home" asp-action="SetLanguage" method="get">
+                    <select name="lang" aria-label="Choose language" onchange="this.form.submit()">
+                        <option value="EN" selected="@(selectedLanguage == "EN")">EN</option>
+                        <option value="UK" selected="@(selectedLanguage == "UK")">UA</option>
+                    </select>
+                </form>
+                @if (!string.IsNullOrEmpty(currentUsername))
+                {
+                    @if (currentRole == "Organizer")
+                    {
+                        <a asp-controller="Organizer" asp-action="Index">@(isUkrainian ? "Організація" : "Organization")</a>
+                    }
+                    @if (currentRole == "Administrator")
+                    {
+                        <a asp-controller="Admin" asp-action="Index">@(isUkrainian ? "Адмін" : "Admin")</a>
+                    }
+                    <a class="user-pill" asp-controller="Tickets" asp-action="MyTickets">
+                        <img src="@currentAvatarUrl" alt="@currentUsername avatar" />
+                        <span>@currentUsername</span>
+                    </a>
+                    <form class="logout-form" asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit">@(isUkrainian ? "Вийти" : "Logout")</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">@(isUkrainian ? "Увійти" : "Login")</a>
+                    <a class="signup-btn" asp-controller="Account" asp-action="Register">@(isUkrainian ? "Реєстрація" : "Sign up")</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer" id="site-contact">
+        <div class="footer-inner">
+            <img src="~/images/logo.png" alt="UArtFan" />
+
+            <div class="footer-socials">
+                <strong>@LocalizationHelper.T(Context, "SOCIALS", "СОЦМЕРЕЖІ")</strong>
+                <div class="footer-social-links">
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <circle cx="17.5" cy="6.5" r="1"></circle>
+                        </svg>
+                    </a>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v5h4v-5h3l1-4h-4V9c0-.6.4-1 1-1z"></path>
+                        </svg>
+                    </a>
+                    <a href="https://x.com/" target="_blank" rel="noopener" aria-label="X">
+                        <span>X</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-contacts">
+                <p>✦ <a href="tel:+380957316311">+380957316311</a></p>
+                <p>✉ uartfanhelp@ufa.ua</p>
+                <p>➤ t.me/imuartfan</p>
+            </div>
+        </div>
+        <p class="copyright">copyright here probably</p>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

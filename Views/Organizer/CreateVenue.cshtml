@@ -1,0 +1,19 @@
+@model OrganizerVenueFormViewModel
+
+@{
+    ViewData["Title"] = "Create Venue";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_OrganizerNav" />
+        <div class="admin-content">
+            <h1>Create Venue</h1>
+            <partial name="_VenueForm" model="Model" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

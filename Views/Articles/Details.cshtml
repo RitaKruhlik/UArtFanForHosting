@@ -1,0 +1,178 @@
+@model ArticleDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Article.Title;
+    var isLoggedIn = Microsoft.AspNetCore.Http.SessionExtensions.GetInt32(Context.Session, "UserID").HasValue;
+    var isAdmin = Microsoft.AspNetCore.Http.SessionExtensions.GetString(Context.Session, "RoleName") == "Administrator";
+    var articleImage = string.IsNullOrWhiteSpace(Model.Article.ImageUrl)
+        ? Url.Content("~/images/exhibition.png")
+        : Model.Article.ImageUrl;
+    var writerAvatarUrl = Model.Article.Writer?.User?.UserProfile?.AvatarUrl;
+    var writerAvatar = string.IsNullOrWhiteSpace(writerAvatarUrl)
+        ? Url.Content("~/images/logo.png")
+        : writerAvatarUrl;
+}
+
+<section class="article-detail-hero" style="background-image: url('@articleImage')">
+    <div class="article-detail-hero-inner">
+        <a asp-controller="Home" asp-action="Index">@LocalizationHelper.T(Context, "← back", "← назад")</a>
+        <span class="article-posted-date">@(LocalizationHelper.T(Context, "Posted", "Опубліковано")) @Model.Article.PublishedAt.ToString("dd MMM yyyy")</span>
+        <h1>@Model.Article.Title</h1>
+    </div>
+</section>
+
+<section class="article-detail-section">
+    <article class="article-detail-body">
+        <p class="article-byline">
+            <img class="byline-avatar" src="@writerAvatar" alt="@Model.Article.Writer?.PenName avatar" />
+            @if (Model.Article.Writer != null)
+            {
+                <a class="article-writer-link" asp-controller="Articles" asp-action="Writer" asp-route-id="@Model.Article.Writer.WriterID">
+                    @LocalizationHelper.T(Context, "Written by", "Автор") <strong>@Model.Article.Writer.PenName</strong>
+                </a>
+            }
+            else
+            {
+                <span>@LocalizationHelper.T(Context, "Written by", "Автор") <strong>@LocalizationHelper.T(Context, "UArtFan Writer", "Автор UArtFan")</strong></span>
+            }
+        </p>
+        @foreach (var paragraph in Model.Article.ArticleText.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries))
+        {
+            <p>@paragraph</p>
+        }
+
+        @if (TempData["SuccessMessage"] != null && TempData["SuccessMessage"]?.ToString() != "Comment deleted.")
+        {
+            <p class="success-message">@TempData["SuccessMessage"]</p>
+        }
+        @if (Model.Article.ArticleTags.Any())
+        {
+            <div class="article-tag-list">
+                @foreach (var tag in Model.Article.ArticleTags.Select(at => at.Tag).Where(tag => tag != null))
+                {
+                    <span>@tag!.TagName</span>
+                }
+            </div>
+        }
+        @if (Model.Article.Event != null)
+        {
+            <a class="article-linked-event" asp-controller="Events" asp-action="Details" asp-route-id="@Model.Article.Event.EventID">
+                <span>@LocalizationHelper.T(Context, "Related exhibition", "Пов'язана виставка")</span>
+                <strong>@Model.Article.Event.Title</strong>
+                <small>
+                    @Model.Article.Event.StartDate.ToString("MMM dd") - @Model.Article.Event.EndDate.ToString("MMM dd, yyyy")
+                    @if (Model.Article.Event.Venue != null)
+                    {
+                        <text> · @Model.Article.Event.Venue.Name, @Model.Article.Event.Venue.City</text>
+                    }
+                </small>
+            </a>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <p class="error-message">@TempData["ErrorMessage"]</p>
+        }
+
+        <div class="article-reaction-bar">
+            <form asp-controller="Articles" asp-action="ToggleLike" asp-route-articleId="@Model.Article.ArticleID" method="post">
+                @Html.AntiForgeryToken()
+                <button class="reaction-button @(Model.IsLikedByCurrentUser ? "is-active" : "")" type="submit" title="@LocalizationHelper.T(Context, "Like", "Вподобати")" data-like-action>
+                    <img src="@(Model.IsLikedByCurrentUser ? Url.Content("~/images/like-clicked.png") : Url.Content("~/images/like.png"))"
+                         data-default-src="@Url.Content("~/images/like.png")"
+                         data-active-src="@Url.Content("~/images/like-clicked.png")"
+                         alt="Like" />
+                    <span>@Model.Article.ArticleLikes.Count</span>
+                </button>
+            </form>
+            <form asp-controller="Articles" asp-action="Dislike" asp-route-articleId="@Model.Article.ArticleID" method="post">
+                @Html.AntiForgeryToken()
+                <button class="reaction-button" type="submit" title="@LocalizationHelper.T(Context, "Dislike", "Не подобається")" data-dislike-action>
+                    <img src="~/images/dislike.png"
+                         data-default-src="@Url.Content("~/images/dislike.png")"
+                         data-active-src="@Url.Content("~/images/dislike-clicked.png")"
+                         alt="Dislike" />
+                </button>
+            </form>
+            <button type="button" data-open-report-panel>@LocalizationHelper.T(Context, "Report", "Поскаржитись")</button>
+        </div>
+
+        <form class="article-report-panel" asp-controller="Articles" asp-action="Report" asp-route-articleId="@Model.Article.ArticleID" method="post" hidden>
+            @Html.AntiForgeryToken()
+            <h2>@LocalizationHelper.T(Context, "Report article", "Поскаржитись на статтю")</h2>
+            <label>@LocalizationHelper.T(Context, "Category", "Категорія")</label>
+            <select name="category">
+                <option>@LocalizationHelper.T(Context, "Spam", "Спам")</option>
+                <option>@LocalizationHelper.T(Context, "Hate or harassment", "Ненависть або переслідування")</option>
+                <option>@LocalizationHelper.T(Context, "False information", "Неправдива інформація")</option>
+                <option>@LocalizationHelper.T(Context, "Copyright", "Авторське право")</option>
+                <option>@LocalizationHelper.T(Context, "Other", "Інше")</option>
+            </select>
+            <label>@LocalizationHelper.T(Context, "Details", "Деталі")</label>
+            <input name="reason" placeholder="@LocalizationHelper.T(Context, "Tell us what is wrong", "Опишіть проблему")" required />
+            <button type="submit">@LocalizationHelper.T(Context, "Submit report", "Відправити скаргу")</button>
+        </form>
+    </article>
+</section>
+
+<section class="article-comments-section">
+    <div class="article-comments-shell">
+        <div class="article-comments-panel">
+            <h2>@LocalizationHelper.T(Context, "Comments", "Коментарі")</h2>
+            @if (TempData["SuccessMessage"]?.ToString() == "Comment deleted.")
+            {
+                <p class="success-message comment-box-message">@LocalizationHelper.T(Context, "Comment deleted.", "Коментар видалено.")</p>
+            }
+            <div class="article-comments-list">
+                @foreach (var comment in Model.Article.ArticleComments.OrderByDescending(c => c.PostedAt))
+                {
+                    var commentAvatarUrl = comment.User?.UserProfile?.AvatarUrl;
+                    var commentAvatar = string.IsNullOrWhiteSpace(commentAvatarUrl)
+                        ? Url.Content("~/images/logo.png")
+                        : commentAvatarUrl;
+                    <div class="article-comment">
+                        <div class="article-comment-header">
+                            <div class="article-comment-author">
+                                <img class="comment-avatar" src="@commentAvatar" alt="@comment.User?.Username avatar" />
+                                <div>
+                                    <strong>@comment.User?.Username</strong>
+                                    <small>@comment.PostedAt.ToString("MMM dd, HH:mm")</small>
+                                </div>
+                            </div>
+                            @if (isAdmin)
+                            {
+                                <form asp-controller="Articles" asp-action="DeleteComment" asp-route-commentId="@comment.CommentID" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit">@LocalizationHelper.T(Context, "Delete", "Видалити")</button>
+                                </form>
+                            }
+                        </div>
+                        <p>@comment.CommentText</p>
+                    </div>
+                }
+            </div>
+            @if (isLoggedIn)
+            {
+                <form class="article-comment-form" asp-controller="Articles" asp-action="AddComment" asp-route-articleId="@Model.Article.ArticleID" method="post">
+                    @Html.AntiForgeryToken()
+                    <input name="commentText" placeholder="@LocalizationHelper.T(Context, "Type your comment here", "Напишіть коментар")" />
+                    <button type="submit">@LocalizationHelper.T(Context, "Send", "Відправити")</button>
+                </form>
+            }
+            else
+            {
+                <a class="article-login-link" asp-controller="Account" asp-action="Login">@LocalizationHelper.T(Context, "Login to comment", "Увійдіть щоб коментувати")</a>
+            }
+        </div>
+
+        <aside class="related-articles-panel">
+            <h2>@LocalizationHelper.T(Context, "Related articles", "Схожі статті")</h2>
+            @foreach (var article in Model.RelatedArticles)
+            {
+                <a asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">
+                    <small>@(LocalizationHelper.T(Context, "Posted", "Опубліковано")) @article.PublishedAt.ToString("dd MMM yyyy")</small>
+                    <strong>@article.Title</strong>
+                </a>
+            }
+        </aside>
+    </div>
+</section>

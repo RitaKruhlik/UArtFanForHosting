@@ -1,0 +1,43 @@
+@model OrganizerReportsViewModel
+
+@{
+    ViewData["Title"] = "Organizer Reports";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_OrganizerNav" />
+        <div class="admin-content">
+            <h1>Reports</h1>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Venue</th>
+                            <th>Category</th>
+                            <th>Reporter</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var report in Model.Reports)
+                        {
+                            <tr>
+                                <td>@report.Event?.Title</td>
+                                <td>@report.Event?.Venue?.Name</td>
+                                <td>@report.Category</td>
+                                <td>@report.ReporterUser?.Username</td>
+                                <td>@report.Reason</td>
+                                <td>@report.Status</td>
+                                <td>@report.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

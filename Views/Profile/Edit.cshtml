@@ -1,0 +1,102 @@
+@model EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<section class="tickets-section">
+    <div class="profile-shell">
+        <aside class="profile-sidebar">
+            <a asp-controller="Tickets" asp-action="MyTickets">My tickets</a>
+            <a asp-controller="Profile" asp-action="Edit" class="active">Account</a>
+            <span class="profile-sidebar-muted">Settings</span>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit">Logout</button>
+            </form>
+        </aside>
+
+        <div class="tickets-shell">
+            <div class="tickets-header">
+                <h1>Edit Profile</h1>
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <p class="success-message">@TempData["SuccessMessage"]</p>
+                }
+            </div>
+
+            <form class="admin-form-panel profile-edit-form" asp-controller="Profile" asp-action="Edit" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                <div class="profile-form-heading">
+                    <div>
+                        <span>Account settings</span>
+                        <h2>Your public profile</h2>
+                    </div>
+                    <p>This information appears on your writer page and comments.</p>
+                </div>
+
+                <div class="profile-edit-grid">
+                    <div class="profile-avatar-panel">
+                        <div class="profile-avatar-frame">
+                            @if (!string.IsNullOrWhiteSpace(Model.AvatarUrl))
+                            {
+                                <img class="profile-avatar-preview" src="@Model.AvatarUrl" alt="Profile avatar" data-avatar-preview />
+                            }
+                            else
+                            {
+                                <img class="profile-avatar-preview" src="~/images/logo.png" alt="Profile avatar" data-avatar-preview />
+                            }
+                        </div>
+
+                        <label asp-for="AvatarFile">Avatar</label>
+                        <input asp-for="AvatarFile" type="file" accept="image/*" data-avatar-input />
+                        <input asp-for="AvatarUrl" type="hidden" />
+                        <p class="profile-avatar-note">Square images work best. JPG or PNG is fine.</p>
+                    </div>
+
+                    <div class="profile-fields-panel">
+                        <div class="profile-field">
+                            <label asp-for="Username"></label>
+                            <input asp-for="Username" />
+                            <span asp-validation-for="Username" class="field-validation"></span>
+                        </div>
+
+                        <div class="profile-field">
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" />
+                            <span asp-validation-for="Email" class="field-validation"></span>
+                        </div>
+
+                        <div class="profile-field">
+                            <label asp-for="Location"></label>
+                            <input asp-for="Location" list="profile-city-options" placeholder="Start typing a Ukrainian city" />
+                            <datalist id="profile-city-options">
+                                <option value="Kyiv"></option>
+                                <option value="Kharkiv"></option>
+                                <option value="Lviv"></option>
+                                <option value="Odesa"></option>
+                                <option value="Dnipro"></option>
+                                <option value="Zaporizhzhia"></option>
+                                <option value="Vinnytsia"></option>
+                                <option value="Ivano-Frankivsk"></option>
+                                <option value="Chernihiv"></option>
+                                <option value="Uzhhorod"></option>
+                            </datalist>
+                        </div>
+
+                        <div class="profile-field full">
+                            <label asp-for="Bio"></label>
+                            <textarea asp-for="Bio" placeholder="Tell readers what kind of art you follow, write about, or organize."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="submit">Save profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>

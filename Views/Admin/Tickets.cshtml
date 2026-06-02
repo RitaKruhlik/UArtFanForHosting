@@ -1,0 +1,63 @@
+@model List<UArtFan.Models.Ticket>
+
+@{
+    ViewData["Title"] = "Admin Tickets";
+    var statuses = new[] { "Reserved", "Used", "Cancelled", "Expired" };
+    Func<decimal, string> priceLabel = price => price <= 0 ? "Free" : $"{price:0.##} hryvnia";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>Ticket Reservations</h1>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="success-message">@TempData["SuccessMessage"]</p>
+            }
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Event</th>
+                            <th>Venue</th>
+                            <th>Date</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>QR code</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ticket in Model)
+                        {
+                            <tr>
+                                <td>@ticket.TicketID</td>
+                                <td>@ticket.User?.Username</td>
+                                <td>@ticket.Event?.Title</td>
+                                <td>@ticket.Event?.Venue?.Name</td>
+                                <td>@ticket.ReservationDate.ToString("MMM dd, yyyy")</td>
+                                <td>@priceLabel(ticket.Price)</td>
+                                <td>
+                                    <form class="admin-inline-form" asp-controller="Admin" asp-action="ChangeTicketStatus" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ticketId" value="@ticket.TicketID" />
+                                        <select name="status">
+                                            @foreach (var status in statuses)
+                                            {
+                                                <option value="@status" selected="@(status == ticket.Status)">@status</option>
+                                            }
+                                        </select>
+                                        <button type="submit">Save</button>
+                                    </form>
+                                </td>
+                                <td class="admin-code">@ticket.QR_Code</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

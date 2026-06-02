@@ -1,0 +1,105 @@
+@model SearchResultsViewModel
+
+@{
+    ViewData["Title"] = "Search";
+}
+
+<section class="search-results-section">
+    <div class="search-results-shell">
+        <h1>Search</h1>
+
+        <form class="search-page-form" asp-controller="Search" asp-action="Index" method="get">
+            <input type="search" name="query" value="@Model.Query" placeholder="Search exhibitions, articles, venues..." />
+            <button type="submit">Search</button>
+        </form>
+
+        @if (string.IsNullOrWhiteSpace(Model.Query))
+        {
+            <div class="empty-tickets">
+                <h2>Start searching</h2>
+                <p>Find exhibitions, art centres, articles, venues, and organizations.</p>
+            </div>
+        }
+        else if (!Model.HasResults)
+        {
+            <div class="empty-tickets">
+                <h2>No results</h2>
+                <p>No matches for “@Model.Query”.</p>
+            </div>
+        }
+        else
+        {
+            @if (Model.Events.Any())
+            {
+                <div class="search-group">
+                    <h2>Exhibitions</h2>
+                    <div class="search-card-grid">
+                        @foreach (var item in Model.Events)
+                        {
+                            <a class="search-card" asp-controller="Events" asp-action="Details" asp-route-id="@item.EventID">
+                                <strong>@item.Title</strong>
+                                <span>@item.City · @item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd, yyyy")</span>
+                                <small>@item.Venue?.Name</small>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.Articles.Any())
+            {
+                <div class="search-group">
+                    <h2>Articles</h2>
+                    <div class="search-card-grid">
+                        @foreach (var article in Model.Articles)
+                        {
+                            <a class="search-card" asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">
+                                <strong>@article.Title</strong>
+                                <span>@article.Writer?.PenName · @article.PublishedAt.ToString("MMM dd, yyyy")</span>
+                                <small>
+                                    @(article.ArticleText.Length > 120
+                                        ? article.ArticleText.Substring(0, 120) + "..."
+                                        : article.ArticleText)
+                                </small>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.Venues.Any())
+            {
+                <div class="search-group">
+                    <h2>Venues</h2>
+                    <div class="search-card-grid">
+                        @foreach (var venue in Model.Venues)
+                        {
+                            <article class="search-card">
+                                <strong>@venue.Name</strong>
+                                <span>@venue.City · @venue.Address</span>
+                                <small>@venue.Organization?.Name</small>
+                            </article>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (Model.Organizations.Any())
+            {
+                <div class="search-group">
+                    <h2>Organizations</h2>
+                    <div class="search-card-grid">
+                        @foreach (var organization in Model.Organizations)
+                        {
+                            <article class="search-card">
+                                <strong>@organization.Name</strong>
+                                <span>@organization.Type</span>
+                                <small>@organization.Description</small>
+                            </article>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>

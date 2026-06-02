@@ -1,0 +1,59 @@
+@model OrganizerAnalyticsViewModel
+
+@{
+    ViewData["Title"] = "Organizer Analytics";
+    Func<decimal, string> valueLabel = value => $"{value:0.##} hryvnia";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_OrganizerNav" />
+        <div class="admin-content">
+            <h1>Exhibition analytics</h1>
+
+            <div class="admin-card-grid">
+                <div class="admin-stat"><span>Total exhibitions</span><strong>@Model.TotalEvents</strong></div>
+                <div class="admin-stat"><span>Total views</span><strong>@Model.TotalViews</strong></div>
+                <div class="admin-stat"><span>Total reservations</span><strong>@Model.TotalReservations</strong></div>
+                <div class="admin-stat"><span>Reserved tickets</span><strong>@Model.TotalReserved</strong></div>
+                <div class="admin-stat"><span>Cancelled tickets</span><strong>@Model.TotalCancelled</strong></div>
+                <div class="admin-stat"><span>Reserved ticket value</span><strong>@valueLabel(Model.ReservedTicketValue)</strong></div>
+                <div class="admin-stat wide"><span>Top exhibition</span><strong>@Model.TopEventTitle</strong></div>
+            </div>
+
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Venue</th>
+                            <th>Dates</th>
+                            <th>Views</th>
+                            <th>Reserved</th>
+                            <th>Used</th>
+                            <th>Cancelled</th>
+                            <th>Expired</th>
+                            <th>Reserved ticket value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Rows)
+                        {
+                            <tr>
+                                <td>@item.EventTitle</td>
+                                <td>@item.Venue</td>
+                                <td>@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>@item.ViewsCount</td>
+                                <td>@item.ReservedCount</td>
+                                <td>@item.UsedCount</td>
+                                <td>@item.CancelledCount</td>
+                                <td>@item.ExpiredCount</td>
+                                <td>@valueLabel(item.ReservedTicketValue)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

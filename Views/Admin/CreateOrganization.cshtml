@@ -1,0 +1,45 @@
+@model CreateOrganizationViewModel
+
+@{
+    ViewData["Title"] = "Create Organization";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>Create Organization</h1>
+            <form class="admin-form-panel" asp-controller="Admin" asp-action="CreateOrganization" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                <label asp-for="Name"></label>
+                <input asp-for="Name" />
+                <span asp-validation-for="Name" class="field-validation"></span>
+
+                <label asp-for="Type"></label>
+                <input asp-for="Type" placeholder="Museum, gallery, company, art centre..." />
+                <span asp-validation-for="Type" class="field-validation"></span>
+
+                <label asp-for="Description"></label>
+                <input asp-for="Description" />
+
+                <label asp-for="Email"></label>
+                <input asp-for="Email" />
+                <span asp-validation-for="Email" class="field-validation"></span>
+
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" />
+
+                <label asp-for="Website"></label>
+                <input asp-for="Website" />
+
+                <button type="submit">Create organization</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

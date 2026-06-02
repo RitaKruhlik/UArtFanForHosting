@@ -1,0 +1,39 @@
+@model List<UArtFan.Models.Venue>
+
+@{
+    ViewData["Title"] = "Admin Venues";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>Venues</h1>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Organization</th>
+                            <th>City</th>
+                            <th>Address</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var venue in Model)
+                        {
+                            <tr>
+                                <td>@venue.Name</td>
+                                <td>@venue.Organization?.Name</td>
+                                <td>@venue.City</td>
+                                <td>@venue.Address</td>
+                                <td>@venue.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

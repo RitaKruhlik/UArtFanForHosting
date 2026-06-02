@@ -1,0 +1,36 @@
+@model WriterAnalyticsViewModel
+
+@{
+    ViewData["Title"] = "Writer Analytics";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_WriterNav" />
+        <div class="admin-content">
+            <h1>Analytics</h1>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead><tr><th>Article</th><th>Published</th><th>Likes</th><th>Comments</th><th>Latest comments</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.Rows)
+                        {
+                            <tr>
+                                <td>@item.ArticleTitle</td>
+                                <td>@item.PublishedAt.ToString("MMM dd, yyyy")</td>
+                                <td>@item.LikesCount</td>
+                                <td>@item.CommentsCount</td>
+                                <td>
+                                    @foreach (var comment in item.LatestComments)
+                                    {
+                                        <p>@comment.User?.Username: @comment.CommentText</p>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

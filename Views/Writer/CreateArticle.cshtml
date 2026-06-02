@@ -1,0 +1,19 @@
+@model WriterArticleFormViewModel
+
+@{
+    ViewData["Title"] = "Create Article";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_WriterNav" />
+        <div class="admin-content">
+            <h1>Create Article</h1>
+            <partial name="_ArticleForm" model="Model" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

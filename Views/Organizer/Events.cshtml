@@ -1,0 +1,48 @@
+@model List<UArtFan.Models.Event>
+
+@{
+    ViewData["Title"] = "Organizer Exhibitions";
+    Func<decimal, string> priceLabel = price => price <= 0 ? "Free" : $"{price:0.##} hryvnia";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_OrganizerNav" />
+        <div class="admin-content">
+            <h1>Exhibitions</h1>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="success-message">@TempData["SuccessMessage"]</p>
+            }
+            <div class="admin-page-actions">
+                <a asp-controller="Organizer" asp-action="CreateEvent">Create Exhibition</a>
+            </div>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Title</th><th>City</th><th>Venue</th><th>Dates</th><th>Price</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Title</td>
+                                <td>@item.City</td>
+                                <td>@item.Venue?.Name</td>
+                                <td>@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>@priceLabel(item.Price)</td>
+                                <td class="admin-action-links">
+                                    <a asp-controller="Organizer" asp-action="EditEvent" asp-route-id="@item.EventID">Edit</a>
+                                    <form asp-controller="Organizer" asp-action="DeleteEvent" asp-route-id="@item.EventID" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

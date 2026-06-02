@@ -1,0 +1,46 @@
+@model List<UArtFan.Models.Venue>
+
+@{
+    ViewData["Title"] = "Organizer Venues";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_OrganizerNav" />
+        <div class="admin-content">
+            <h1>Venues</h1>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="success-message">@TempData["SuccessMessage"]</p>
+            }
+            <div class="admin-page-actions">
+                <a asp-controller="Organizer" asp-action="CreateVenue">Create Venue</a>
+            </div>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Name</th><th>City</th><th>Address</th><th>Description</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var venue in Model)
+                        {
+                            <tr>
+                                <td>@venue.Name</td>
+                                <td>@venue.City</td>
+                                <td>@venue.Address</td>
+                                <td>@venue.Description</td>
+                                <td class="admin-action-links">
+                                    <a asp-controller="Organizer" asp-action="EditVenue" asp-route-id="@venue.VenueID">Edit</a>
+                                    <form asp-controller="Organizer" asp-action="DeleteVenue" asp-route-id="@venue.VenueID" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

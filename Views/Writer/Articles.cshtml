@@ -1,0 +1,45 @@
+@model List<UArtFan.Models.Article>
+
+@{
+    ViewData["Title"] = "Writer Articles";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_WriterNav" />
+        <div class="admin-content">
+            <h1>Articles</h1>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="success-message">@TempData["SuccessMessage"]</p>
+            }
+            <div class="admin-page-actions">
+                <a asp-controller="Writer" asp-action="CreateArticle">Create Article</a>
+            </div>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead><tr><th>Title</th><th>Published</th><th>Likes</th><th>Comments</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var article in Model)
+                        {
+                            <tr>
+                                <td>@article.Title</td>
+                                <td>@article.PublishedAt.ToString("MMM dd, yyyy")</td>
+                                <td>@article.ArticleLikes.Count</td>
+                                <td>@article.ArticleComments.Count</td>
+                                <td class="admin-action-links">
+                                    <a asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">View</a>
+                                    <a asp-controller="Writer" asp-action="EditArticle" asp-route-id="@article.ArticleID">Edit</a>
+                                    <form asp-controller="Writer" asp-action="DeleteArticle" asp-route-id="@article.ArticleID" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

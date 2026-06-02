@@ -1,0 +1,50 @@
+@model List<UArtFan.Models.Organization>
+
+@{
+    ViewData["Title"] = "Admin Organizations";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>Organizations</h1>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="success-message">@TempData["SuccessMessage"]</p>
+            }
+            <div class="admin-page-actions">
+                <a asp-controller="Admin" asp-action="CreateOrganization">Create Organization</a>
+            </div>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Website</th>
+                            <th>Organizers</th>
+                            <th>Venues</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var organization in Model)
+                        {
+                            <tr>
+                                <td>@organization.Name</td>
+                                <td>@organization.Type</td>
+                                <td>@organization.Email</td>
+                                <td>@organization.Phone</td>
+                                <td>@organization.Website</td>
+                                <td>@organization.Organizers.Count</td>
+                                <td>@organization.Venues.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,41 @@
+@model List<UArtFan.Models.Article>
+
+@{
+    ViewData["Title"] = "Admin Articles";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>Articles</h1>
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Pen name</th>
+                            <th>Writer username</th>
+                            <th>Published</th>
+                            <th>Likes</th>
+                            <th>Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var article in Model)
+                        {
+                            <tr>
+                                <td>@article.Title</td>
+                                <td>@article.Writer?.PenName</td>
+                                <td>@article.Writer?.User?.Username</td>
+                                <td>@article.PublishedAt.ToString("MMM dd, yyyy")</td>
+                                <td>@article.ArticleLikes.Count</td>
+                                <td>@article.ArticleComments.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,43 @@
+@model RegisterViewModel
+
+@{
+    ViewData["Title"] = LocalizationHelper.T(Context, "Sign up", "Реєстрація");
+}
+
+<section class="auth-section">
+    <div class="auth-shell">
+        <div class="auth-intro">
+            <img src="~/images/UArtFanText.png" alt="UArtFan" />
+            <h1>U're an art fan? <span class="brand-red">UA art</span>? UArtFan!</h1>
+            <p>Find exhibitions, reserve tickets, read articles, and follow the <span class="brand-red">UA art</span> events that matter to <span class="brand-red">U</span>.</p>
+        </div>
+
+        <form class="auth-card" asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <h2>@LocalizationHelper.T(Context, "Sign up", "Реєстрація")</h2>
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+            <label asp-for="Username"></label>
+            <input asp-for="Username" autocomplete="username" />
+            <span asp-validation-for="Username" class="field-validation"></span>
+
+            <label asp-for="Email"></label>
+            <input asp-for="Email" autocomplete="email" />
+            <span asp-validation-for="Email" class="field-validation"></span>
+
+            <label asp-for="Password"></label>
+            <input asp-for="Password" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="field-validation"></span>
+
+            <button type="submit">@LocalizationHelper.T(Context, "Create account", "Створити акаунт")</button>
+            <p class="auth-switch">
+                @LocalizationHelper.T(Context, "Already have an account?", "Вже маєте акаунт?")
+                <a asp-controller="Account" asp-action="Login">@LocalizationHelper.T(Context, "Login", "Увійти")</a>
+            </p>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

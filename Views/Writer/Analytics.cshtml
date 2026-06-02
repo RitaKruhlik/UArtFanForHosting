@@ -1,0 +1,55 @@
+@model WriterAnalyticsViewModel
+
+@{
+    ViewData["Title"] = "Writer Analytics";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_WriterNav" />
+        <div class="admin-content">
+            <h1>Article analytics</h1>
+
+            <div class="admin-card-grid">
+                <div class="admin-stat"><span>Total articles</span><strong>@Model.TotalArticles</strong></div>
+                <div class="admin-stat"><span>Total views</span><strong>@Model.TotalViews</strong></div>
+                <div class="admin-stat"><span>Total likes</span><strong>@Model.TotalLikes</strong></div>
+                <div class="admin-stat"><span>Total comments</span><strong>@Model.TotalComments</strong></div>
+                <div class="admin-stat wide"><span>Top article</span><strong>@Model.TopArticleTitle</strong></div>
+            </div>
+
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Article</th>
+                            <th>Published</th>
+                            <th>Views</th>
+                            <th>Likes</th>
+                            <th>Comments</th>
+                            <th>Latest comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Rows)
+                        {
+                            <tr>
+                                <td>@item.ArticleTitle</td>
+                                <td>@item.PublishedAt.ToString("MMM dd, yyyy")</td>
+                                <td>@item.ViewsCount</td>
+                                <td>@item.LikesCount</td>
+                                <td>@item.CommentsCount</td>
+                                <td>
+                                    @foreach (var comment in item.LatestComments)
+                                    {
+                                        <p>@comment.User?.Username: @comment.CommentText</p>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,88 @@
+@model PublicWriterBlogViewModel
+
+@{
+    ViewData["Title"] = Model.Writer.PenName;
+    var profile = Model.Writer.User?.UserProfile;
+    var avatar = string.IsNullOrWhiteSpace(profile?.AvatarUrl)
+        ? Url.Content("~/images/logo.png")
+        : profile.AvatarUrl;
+    var bio = string.IsNullOrWhiteSpace(profile?.Bio)
+        ? "This writer has not added a bio yet."
+        : profile.Bio;
+    var location = string.IsNullOrWhiteSpace(profile?.Location)
+        ? "Location not added"
+        : profile.Location;
+    var fallbackImage = Url.Content("~/images/exhibition.png");
+}
+
+<section class="writer-public-section">
+    <div class="writer-public-shell">
+        <header class="writer-profile-hero">
+            <img src="@avatar" alt="@Model.Writer.PenName avatar" />
+            <div>
+                <p>Writer</p>
+                <h1>@Model.Writer.PenName</h1>
+                <span>@location</span>
+                <p class="writer-profile-bio">@bio</p>
+            </div>
+        </header>
+
+        <div class="writer-public-heading">
+            <h2>Articles by @Model.Writer.PenName</h2>
+            <span>@Model.Articles.Count article@(Model.Articles.Count == 1 ? "" : "s")</span>
+        </div>
+
+        @if (Model.Articles.Any())
+        {
+            <div class="writer-article-grid">
+                @foreach (var article in Model.Articles)
+                {
+                    var articleImage = string.IsNullOrWhiteSpace(article.ImageUrl) ? fallbackImage : article.ImageUrl;
+                    <article class="writer-article-card">
+                        <a class="writer-article-image" asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">
+                            <img src="@articleImage" alt="@article.Title" />
+                        </a>
+                        <div>
+                            <small>Posted @article.PublishedAt.ToString("dd MMM yyyy")</small>
+                            <h3>
+                                <a asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">@article.Title</a>
+                            </h3>
+                            <p>
+                                @(article.ArticleText.Length > 150
+                                    ? article.ArticleText.Substring(0, 150) + "..."
+                                    : article.ArticleText)
+                            </p>
+                            <div class="blog-meta-row">
+                                <span>@article.ArticleLikes.Count likes</span>
+                                <span>@article.ArticleComments.Count comments</span>
+                                @if (article.Event != null)
+                                {
+                                    <span>About: @article.Event.Title</span>
+                                }
+                            </div>
+                            @if (article.ArticleTags.Any())
+                            {
+                                <div class="blog-tags">
+                                    @foreach (var tag in article.ArticleTags.Select(at => at.Tag).Where(tag => tag != null))
+                                    {
+                                        var tagName = tag?.TagName;
+                                        if (string.IsNullOrWhiteSpace(tagName)) continue;
+
+                                        <a asp-controller="Articles" asp-action="Index" asp-route-tag="@tagName">@tagName</a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="blog-empty">
+                <h2>No articles yet</h2>
+                <p>This writer has not published anything yet.</p>
+            </div>
+        }
+    </div>
+</section>

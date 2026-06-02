@@ -1,0 +1,157 @@
+@model List<Article>
+
+@{
+    ViewData["Title"] = LocalizationHelper.T(Context, "Blog", "Блог");
+    var featured = Model.FirstOrDefault();
+    var rest = Model.Skip(1).ToList();
+    var query = ViewBag.Query as string ?? "";
+    var selectedTag = ViewBag.SelectedTag as string ?? "";
+    var tags = ViewBag.Tags as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var fallbackImage = Url.Content("~/images/exhibition.png");
+}
+
+<section class="blog-section">
+    <div class="blog-shell">
+        <header class="blog-header">
+            <div>
+                <p>UArtFan Journal</p>
+                <h1>@LocalizationHelper.T(Context, "Blog", "Блог")</h1>
+            </div>
+            <form class="blog-search" asp-controller="Articles" asp-action="Index" method="get">
+                <input type="search" name="query" value="@query" placeholder="@LocalizationHelper.T(Context, "Search articles", "Пошук статей")" />
+                @if (!string.IsNullOrWhiteSpace(selectedTag))
+                {
+                    <input type="hidden" name="tag" value="@selectedTag" />
+                }
+                <button type="submit">@LocalizationHelper.T(Context, "Search", "Пошук")</button>
+            </form>
+        </header>
+
+        @if (featured != null)
+        {
+            var featuredImage = string.IsNullOrWhiteSpace(featured.ImageUrl) ? fallbackImage : featured.ImageUrl;
+            var featuredWriterAvatarUrl = featured.Writer?.User?.UserProfile?.AvatarUrl;
+            var featuredWriterAvatar = string.IsNullOrWhiteSpace(featuredWriterAvatarUrl)
+                ? Url.Content("~/images/logo.png")
+                : featuredWriterAvatarUrl;
+
+            <article class="blog-featured">
+                <a class="blog-featured-image" asp-controller="Articles" asp-action="Details" asp-route-id="@featured.ArticleID">
+                    <img src="@featuredImage" alt="@featured.Title" />
+                </a>
+                <div class="blog-featured-copy">
+                    <small>@(LocalizationHelper.T(Context, "Posted", "Опубліковано")) @featured.PublishedAt.ToString("dd MMM yyyy")</small>
+                    <h2>
+                        <a asp-controller="Articles" asp-action="Details" asp-route-id="@featured.ArticleID">@featured.Title</a>
+                    </h2>
+                    <p>
+                        @(featured.ArticleText.Length > 210
+                            ? featured.ArticleText.Substring(0, 210) + "..."
+                            : featured.ArticleText)
+                    </p>
+                    <div class="blog-author-line">
+                        <img src="@featuredWriterAvatar" alt="@featured.Writer?.PenName avatar" />
+                        <span>@(featured.Writer?.PenName ?? "UArtFan Writer")</span>
+                    </div>
+                    <div class="blog-meta-row">
+                        <span>@featured.ArticleLikes.Count @LocalizationHelper.T(Context, "likes", "вподобань")</span>
+                        <span>@featured.ArticleComments.Count @LocalizationHelper.T(Context, "comments", "коментарів")</span>
+                        @if (featured.Event != null)
+                        {
+                            <span>About: @featured.Event.Title</span>
+                        }
+                    </div>
+                    @if (featured.ArticleTags.Any())
+                    {
+                        <div class="blog-tags">
+                            @foreach (var articleTag in featured.ArticleTags.Select(at => at.Tag))
+                            {
+                                var tagName = articleTag?.TagName;
+                                if (string.IsNullOrWhiteSpace(tagName)) continue;
+
+                                <a asp-controller="Articles" asp-action="Index" asp-route-tag="@tagName">@tagName</a>
+                            }
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+
+        <div class="blog-layout">
+            <div class="blog-list">
+                @foreach (var article in rest)
+                {
+                    var articleImage = string.IsNullOrWhiteSpace(article.ImageUrl) ? fallbackImage : article.ImageUrl;
+                    var writerAvatarUrl = article.Writer?.User?.UserProfile?.AvatarUrl;
+                    var writerAvatar = string.IsNullOrWhiteSpace(writerAvatarUrl)
+                        ? Url.Content("~/images/logo.png")
+                        : writerAvatarUrl;
+
+                    <article class="blog-card">
+                        <a class="blog-card-image" asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">
+                            <img src="@articleImage" alt="@article.Title" />
+                        </a>
+                        <div>
+                            <small>@(LocalizationHelper.T(Context, "Posted", "Опубліковано")) @article.PublishedAt.ToString("dd MMM yyyy")</small>
+                            <h2>
+                                <a asp-controller="Articles" asp-action="Details" asp-route-id="@article.ArticleID">@article.Title</a>
+                            </h2>
+                            <p>
+                                @(article.ArticleText.Length > 150
+                                    ? article.ArticleText.Substring(0, 150) + "..."
+                                    : article.ArticleText)
+                            </p>
+                            <div class="blog-author-line">
+                                <img src="@writerAvatar" alt="@article.Writer?.PenName avatar" />
+                                <span>@(article.Writer?.PenName ?? "UArtFan Writer")</span>
+                            </div>
+                            <div class="blog-meta-row">
+                                <span>@article.ArticleLikes.Count @LocalizationHelper.T(Context, "likes", "вподобань")</span>
+                                <span>@article.ArticleComments.Count @LocalizationHelper.T(Context, "comments", "коментарів")</span>
+                                @if (article.Event != null)
+                                {
+                                    <span>About: @article.Event.Title</span>
+                                }
+                            </div>
+                            @if (article.ArticleTags.Any())
+                            {
+                                <div class="blog-tags">
+                                    @foreach (var articleTag in article.ArticleTags.Select(at => at.Tag))
+                                    {
+                                        var tagName = articleTag?.TagName;
+                                        if (string.IsNullOrWhiteSpace(tagName)) continue;
+
+                                        <a asp-controller="Articles" asp-action="Index" asp-route-tag="@tagName">@tagName</a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <aside class="blog-sidebar">
+                <h2>@LocalizationHelper.T(Context, "Topics", "Теми")</h2>
+                <a class="@(string.IsNullOrWhiteSpace(selectedTag) ? "active" : "")" asp-controller="Articles" asp-action="Index">@LocalizationHelper.T(Context, "All articles", "Всі статті")</a>
+                @foreach (var tag in tags)
+                {
+                    <a class="@(selectedTag == tag.Name ? "active" : "")"
+                       asp-controller="Articles"
+                       asp-action="Index"
+                       asp-route-tag="@tag.Name">
+                        <span>@tag.Name</span>
+                        <small>@tag.Count</small>
+                    </a>
+                }
+            </aside>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="blog-empty">
+                <h2>@LocalizationHelper.T(Context, "No articles yet", "Поки немає статей")</h2>
+                <p>@LocalizationHelper.T(Context, "Fresh art stories will show up here once writers publish them.", "Тут з'являться нові статті, коли автори їх опублікують.")</p>
+            </div>
+        }
+    </div>
+</section>

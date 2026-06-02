@@ -1,0 +1,56 @@
+@model List<UArtFan.Models.User>
+
+@{
+    ViewData["Title"] = LocalizationHelper.T(Context, "Admin Users", "Користувачі (адмін)");
+    var roles = ViewBag.Roles as List<UArtFan.Models.Role> ?? new();
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>@LocalizationHelper.T(Context, "Users", "Користувачі")</h1>
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <p class="success-message">@TempData["SuccessMessage"]</p>
+            }
+            <div class="admin-panel">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>@LocalizationHelper.T(Context, "Username", "Ім'я користувача")</th>
+                            <th>@LocalizationHelper.T(Context, "Email", "Електронна пошта")</th>
+                            <th>@LocalizationHelper.T(Context, "Role", "Роль")</th>
+                            <th>@LocalizationHelper.T(Context, "Created", "Створено")</th>
+                            <th>@LocalizationHelper.T(Context, "Change role", "Змінити роль")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td>@user.Username</td>
+                                <td>@user.Email</td>
+                                <td>@user.Role?.RoleName</td>
+                                <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <form class="admin-inline-form" asp-controller="Admin" asp-action="ChangeUserRole" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@user.UserID" />
+                                        <select name="roleId">
+                                            @foreach (var role in roles)
+                                            {
+                                                <option value="@role.RoleID" selected="@(role.RoleID == user.RoleID)">@role.RoleName</option>
+                                            }
+                                        </select>
+                                        <button type="submit">@LocalizationHelper.T(Context, "Save", "Зберегти")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

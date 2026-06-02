@@ -1,0 +1,19 @@
+@model OrganizerEventFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Exhibition";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_OrganizerNav" />
+        <div class="admin-content">
+            <h1>Edit Exhibition</h1>
+            <partial name="_EventForm" model="Model" />
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

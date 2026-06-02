@@ -1,0 +1,78 @@
+@model WriterArticleFormViewModel
+
+<form class="admin-form-panel" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <input asp-for="ArticleID" type="hidden" />
+
+    <label asp-for="Title"></label>
+    <input asp-for="Title" />
+    <span asp-validation-for="Title" class="field-validation"></span>
+
+    <label asp-for="EventID">Related exhibition</label>
+    <select asp-for="EventID" asp-items="ViewBag.Events">
+        <option value="">No related exhibition</option>
+    </select>
+    <span asp-validation-for="EventID" class="field-validation"></span>
+
+    <label asp-for="ArticleText">Article text</label>
+    <textarea asp-for="ArticleText"></textarea>
+    <span asp-validation-for="ArticleText" class="field-validation"></span>
+
+    @* TAG SELECTION: choose tags for this article in collapsible list *@
+    <div class="tag-collapsible">
+        <button type="button" class="tag-toggle" aria-expanded="false">Tags ▾</button>
+        <div class="tag-collapsible-body collapsed">
+            <input type="search" placeholder="Search tags" class="tag-search" aria-label="Search tags" />
+            <div class="tag-checkbox-list">
+                @{ var tags = ViewBag.Tags as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>(); }
+                @foreach (var tag in tags)
+                {
+                    <label class="tag-checkbox"><input type="checkbox" name="TagIDs" value="@tag.Value" @(tag.Selected ? "checked" : "") /> @tag.Text</label>
+                }
+            </div>
+        </div>
+    </div>
+
+    <label asp-for="ImageUrl">Image URL</label>
+    <input asp-for="ImageUrl" />
+
+    <label asp-for="ImageFile">Upload image</label>
+    <input asp-for="ImageFile" type="file" accept="image/*" />
+
+    <button type="submit">Save article</button>
+</form>
+<script>
+    (function(){
+        const container = document.querySelector('.tag-collapsible');
+        if (!container) return;
+        const toggle = container.querySelector('.tag-toggle');
+        const body = container.querySelector('.tag-collapsible-body');
+        const search = container.querySelector('.tag-search');
+        const list = container.querySelector('.tag-checkbox-list');
+
+        function setExpanded(expanded){
+            if (expanded){
+                body.classList.remove('collapsed');
+                toggle.setAttribute('aria-expanded','true');
+            } else {
+                body.classList.add('collapsed');
+                toggle.setAttribute('aria-expanded','false');
+            }
+        }
+
+        toggle.addEventListener('click', function(){
+            const isCollapsed = body.classList.contains('collapsed');
+            setExpanded(isCollapsed);
+        });
+
+        search.addEventListener('input', function(){
+            const q = this.value.trim().toLowerCase();
+            if (q !== '') setExpanded(true);
+            Array.from(list.querySelectorAll('.tag-checkbox')).forEach(function(label){
+                const text = label.textContent.trim().toLowerCase();
+                label.style.display = q === '' || text.indexOf(q) !== -1 ? '' : 'none';
+            });
+        });
+    })();
+</script>

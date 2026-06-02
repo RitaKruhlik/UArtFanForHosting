@@ -1,0 +1,53 @@
+@model WriterDashboardViewModel
+
+@{
+    ViewData["Title"] = "Writer";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_WriterNav" />
+        <div class="admin-content">
+            <h1>@Model.PenName</h1>
+            <div class="admin-card-grid">
+                <div class="admin-stat"><span>Total articles</span><strong>@Model.TotalArticles</strong></div>
+                <div class="admin-stat"><span>Total likes</span><strong>@Model.TotalLikes</strong></div>
+                <div class="admin-stat"><span>Total comments</span><strong>@Model.TotalComments</strong></div>
+            </div>
+
+            <div class="admin-panel">
+                <h2>Recent articles</h2>
+                <table class="admin-table">
+                    <thead><tr><th>Title</th><th>Published</th></tr></thead>
+                    <tbody>
+                        @foreach (var article in Model.RecentArticles)
+                        {
+                            <tr>
+                                <td>@article.Title</td>
+                                <td>@article.PublishedAt.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-panel">
+                <h2>Recent comments</h2>
+                <table class="admin-table">
+                    <thead><tr><th>Article</th><th>User</th><th>Comment</th><th>Posted</th></tr></thead>
+                    <tbody>
+                        @foreach (var comment in Model.RecentComments)
+                        {
+                            <tr>
+                                <td>@comment.Article?.Title</td>
+                                <td>@comment.User?.Username</td>
+                                <td>@comment.CommentText</td>
+                                <td>@comment.PostedAt.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

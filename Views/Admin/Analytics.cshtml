@@ -1,0 +1,130 @@
+@model AdminAnalyticsViewModel
+
+@{
+    ViewData["Title"] = "Admin Analytics";
+    Func<decimal, string> valueLabel = value => $"{value:0.##} hryvnia";
+}
+
+<section class="admin-section">
+    <div class="admin-shell">
+        <partial name="_AdminNav" />
+        <div class="admin-content">
+            <h1>Analytics</h1>
+            <div class="admin-panel">
+                <h2>Top articles</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Article</th>
+                            <th>Writer</th>
+                            <th>Views</th>
+                            <th>Likes</th>
+                            <th>Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var article in Model.ArticleReports)
+                        {
+                            <tr>
+                                <td>@article.Title</td>
+                                <td>@article.Writer</td>
+                                <td>@article.ViewsCount</td>
+                                <td>@article.LikesCount</td>
+                                <td>@article.CommentsCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-panel">
+                <h2>Top exhibitions</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Organization</th>
+                            <th>Venue</th>
+                            <th>Views</th>
+                            <th>Reserved tickets</th>
+                            <th>Reserved ticket value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.EventReports)
+                        {
+                            <tr>
+                                <td>@item.Title</td>
+                                <td>@item.Organization</td>
+                                <td>@item.Venue</td>
+                                <td>@item.ViewsCount</td>
+                                <td>@item.ReservedTickets</td>
+                                <td>@valueLabel(item.ReservedTicketValue)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-panel">
+                <h2>Museum / organization analytics</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th>Venues</th>
+                            <th>Exhibitions</th>
+                            <th>Exhibition views</th>
+                            <th>Reserved tickets</th>
+                            <th>Reserved ticket value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrganizationReports)
+                        {
+                            <tr>
+                                <td>@item.Organization</td>
+                                <td>@item.VenuesCount</td>
+                                <td>@item.EventsCount</td>
+                                <td>@item.EventViewsCount</td>
+                                <td>@item.ReservedTickets</td>
+                                <td>@valueLabel(item.ReservedTicketValue)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-panel">
+                <h2>Venue analytics</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Venue</th>
+                            <th>Organization</th>
+                            <th>City</th>
+                            <th>Exhibitions</th>
+                            <th>Exhibition views</th>
+                            <th>Reserved tickets</th>
+                            <th>Reserved ticket value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.VenueReports)
+                        {
+                            <tr>
+                                <td>@item.Venue</td>
+                                <td>@item.Organization</td>
+                                <td>@item.City</td>
+                                <td>@item.EventsCount</td>
+                                <td>@item.EventViewsCount</td>
+                                <td>@item.ReservedTickets</td>
+                                <td>@valueLabel(item.ReservedTicketValue)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
