@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using UArtFan.Data;
+using UArtFan.Helpers;
 using UArtFan.Models;
 using UArtFan.ViewModels;
 
@@ -360,14 +362,14 @@ namespace UArtFan.Controllers
 
             if (!allowedStatuses.Contains(status))
             {
-                TempData["SuccessMessage"] = "Invalid report status.";
+                TempData["SuccessMessage"] = LocalizationHelper.T(HttpContext, "Invalid report status.", "Неправильний статус звіту.");
                 return RedirectToAction(nameof(Reports));
             }
 
             report.Status = status;
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Report status updated.";
+            TempData["SuccessMessage"] = LocalizationHelper.T(HttpContext, "Report status updated.", "Статус звіту оновлено.");
             return RedirectToAction(nameof(Reports));
         }
 
@@ -454,10 +456,17 @@ namespace UArtFan.Controllers
             var email = (model.Email ?? "").Trim();
             var normalizedEmail = email.ToLower();
 
-            if (!string.IsNullOrEmpty(email) &&
-                await _context.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail))
+            if (!string.IsNullOrEmpty(email))
             {
-                ModelState.AddModelError(nameof(model.Email), "This email is already registered.");
+                var emailAttr = new EmailAddressAttribute();
+                if (!emailAttr.IsValid(email))
+                {
+                    ModelState.AddModelError(nameof(model.Email), LocalizationHelper.T(HttpContext, "Please enter a valid email address.", "Введіть дійсну електронну адресу."));
+                }
+                else if (await _context.Users.AnyAsync(u => u.Email.ToLower() == normalizedEmail))
+                {
+                    ModelState.AddModelError(nameof(model.Email), LocalizationHelper.T(HttpContext, "This email is already registered.", "Ця електронна адреса вже зареєстрована."));
+                }
             }
 
             if (!ModelState.IsValid)

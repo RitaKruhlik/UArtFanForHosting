@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\UArtFan\\UArtFan\\UArtFan.csproj": {}
+    "C:\\UArtFan_Copy\\UArtFan\\UArtFan.csproj": {}
   },
   "projects": {
-    "C:\\UArtFan\\UArtFan\\UArtFan.csproj": {
+    "C:\\UArtFan_Copy\\UArtFan\\UArtFan.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\UArtFan\\UArtFan\\UArtFan.csproj",
+        "projectUniqueName": "C:\\UArtFan_Copy\\UArtFan\\UArtFan.csproj",
         "projectName": "UArtFan",
-        "projectPath": "C:\\UArtFan\\UArtFan\\UArtFan.csproj",
+        "projectPath": "C:\\UArtFan_Copy\\UArtFan\\UArtFan.csproj",
         "packagesPath": "C:\\Users\\ritak\\.nuget\\packages\\",
-        "outputPath": "C:\\UArtFan\\UArtFan\\obj\\",
+        "outputPath": "C:\\UArtFan_Copy\\UArtFan\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\ritak\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -63,6 +63,10 @@
               "suppressParent": "All",
               "target": "Package",
               "version": "[10.0.8, )"
+            },
+            "Pomelo.EntityFrameworkCore.MySql": {
+              "target": "Package",
+              "version": "[9.0.0, )"
             },
             "QRCoder": {
               "target": "Package",

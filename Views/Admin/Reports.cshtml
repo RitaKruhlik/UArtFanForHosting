@@ -1,7 +1,7 @@
 @model AdminReportsViewModel
 
 @{
-    ViewData["Title"] = "Admin Reports";
+    ViewData["Title"] = LocalizationHelper.T(Context, "Admin Reports", "Адміністративні звіти");
     var statuses = new[] { "Open", "Reviewed", "Dismissed", "Action Required" };
 }
 
@@ -9,7 +9,7 @@
     <div class="admin-shell">
         <partial name="_AdminNav" />
         <div class="admin-content">
-            <h1>Reports</h1>
+            <h1>@LocalizationHelper.T(Context, "Reports", "Повідомлення")</h1>
             @if (TempData["SuccessMessage"] != null)
             {
                 <p class="success-message">@TempData["SuccessMessage"]</p>
@@ -18,13 +18,13 @@
                 <table class="admin-table">
                     <thead>
                         <tr>
-                            <th>Type</th>
-                            <th>Reported content</th>
-                            <th>Category</th>
-                            <th>Reporter</th>
-                            <th>Reason</th>
-                            <th>Created</th>
-                            <th>Status</th>
+                            <th>@LocalizationHelper.T(Context, "Type", "Тип")</th>
+                            <th>@LocalizationHelper.T(Context, "Reported content", "Звітований контент")</th>
+                            <th>@LocalizationHelper.T(Context, "Category", "Категорія")</th>
+                            <th>@LocalizationHelper.T(Context, "Reporter", "Автор повідомлення")</th>
+                            <th>@LocalizationHelper.T(Context, "Reason", "Причина")</th>
+                            <th>@LocalizationHelper.T(Context, "Created", "Створено")</th>
+                            <th>@LocalizationHelper.T(Context, "Status", "Статус")</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -35,7 +35,12 @@
                                 : report.Event?.Title;
 
                             <tr>
-                                <td>@report.ContentType</td>
+                                <td>@(report.ContentType == "Article"
+                                    ? LocalizationHelper.T(Context, "Article", "Стаття")
+                                    : report.ContentType == "Event"
+                                        ? LocalizationHelper.T(Context, "Event", "Подія")
+                                        : report.ContentType)
+                                </td>
                                 <td>@title</td>
                                 <td>@report.Category</td>
                                 <td>@report.ReporterUser?.Username</td>
@@ -48,10 +53,15 @@
                                         <select name="status">
                                             @foreach (var status in statuses)
                                             {
-                                                <option value="@status" selected="@(status == report.Status)">@status</option>
+                                                var statusLabel = status == "Open" ? LocalizationHelper.T(Context, "Open", "Відкрито")
+                                                    : status == "Reviewed" ? LocalizationHelper.T(Context, "Reviewed", "Переглянуто")
+                                                    : status == "Dismissed" ? LocalizationHelper.T(Context, "Dismissed", "Відхилено")
+                                                    : LocalizationHelper.T(Context, "Action Required", "Потрібна дія");
+
+                                                <option value="@status" selected="@(status == report.Status)">@statusLabel</option>
                                             }
                                         </select>
-                                        <button type="submit">Save</button>
+                                        <button type="submit">@LocalizationHelper.T(Context, "Save", "Зберегти")</button>
                                     </form>
                                 </td>
                             </tr>

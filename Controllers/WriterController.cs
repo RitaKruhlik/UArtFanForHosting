@@ -40,7 +40,7 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> Index()
         {
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             var articles = ScopedArticles(scope);
             var model = new WriterDashboardViewModel
@@ -69,7 +69,7 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> Articles()
         {
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             var articles = await ScopedArticles(scope)
                 .Include(a => a.ArticleLikes)
@@ -84,7 +84,7 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> CreateArticle()
         {
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             await PopulateEventDropdown();
             await PopulateTagList();
@@ -97,7 +97,7 @@ namespace UArtFan.Controllers
         {
             // CREATE: validate input, save article, then persist selected tags
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             if (!ModelState.IsValid)
             {
@@ -137,7 +137,7 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> EditArticle(int id)
         {
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             var article = await ScopedArticles(scope).Include(a => a.ArticleTags).SingleOrDefaultAsync(a => a.ArticleID == id);
             if (article == null) return NotFound();
@@ -159,7 +159,7 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> EditArticle(int id, WriterArticleFormViewModel model)
         {
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             var article = await ScopedArticles(scope).SingleOrDefaultAsync(a => a.ArticleID == id);
             if (article == null) return NotFound();
@@ -186,7 +186,7 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> DeleteArticle(int id)
         {
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             var article = await ScopedArticles(scope).SingleOrDefaultAsync(a => a.ArticleID == id);
             if (article == null) return NotFound();
@@ -202,7 +202,7 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> Analytics()
         {
             var scope = await GetScopeAsync();
-            if (scope == null) return AccessDenied("Writer profile is required.");
+            if (scope == null) return AccessDenied("Writer profile is required. Ask admin to create a writer profile for your account.");
 
             var articles = await ScopedArticles(scope)
                 .Include(a => a.ArticleLikes)

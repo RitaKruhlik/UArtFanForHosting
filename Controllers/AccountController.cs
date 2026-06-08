@@ -79,14 +79,14 @@ namespace UArtFan.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
             if (HttpContext.Session.GetInt32(UserIdSessionKey).HasValue)
             {
                 return RedirectToAction("Index", "Home");
             }
 
-            return View();
+            return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
 
         [HttpPost]
@@ -118,6 +118,11 @@ namespace UArtFan.Controllers
             }
 
             SignUserIn(user.UserID, user.Username, user.Role?.RoleName ?? "", user.UserProfile?.AvatarUrl);
+
+            if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
+            {
+                return Redirect(model.ReturnUrl);
+            }
 
             return RedirectToAction("Index", "Home");
         }

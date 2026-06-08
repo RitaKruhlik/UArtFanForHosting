@@ -25,6 +25,7 @@
             <input asp-for="Password" autocomplete="current-password" />
             <span asp-validation-for="Password" class="field-validation"></span>
 
+            <input type="hidden" asp-for="ReturnUrl" />
             <button type="submit">@LocalizationHelper.T(Context, "Login", "Увійти")</button>
             <p class="auth-switch">
                 @LocalizationHelper.T(Context, "New here?", "Новий тут?")

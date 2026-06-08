@@ -86,10 +86,9 @@ namespace UArtFan.Controllers
         public async Task<IActionResult> Details(int id)
         {
             var userId = HttpContext.Session.GetInt32(UserIdSessionKey);
-
             if (!userId.HasValue)
             {
-                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Details", "Articles", new { id }) });
+                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action(nameof(Details), new { id }) });
             }
 
             var article = await _context.Articles
@@ -108,13 +107,16 @@ namespace UArtFan.Controllers
 
             if (article == null) return NotFound();
 
-            await _recommendations.TrackArticleView(userId.Value, id);
-            await _context.SaveChangesAsync();
+            if (userId.HasValue)
+            {
+                await _recommendations.TrackArticleView(userId.Value, id);
+                await _context.SaveChangesAsync();
+            }
 
             var model = new ArticleDetailsViewModel
             {
                 Article = article,
-                IsLikedByCurrentUser = article.ArticleLikes.Any(l => l.UserID == userId.Value),
+                IsLikedByCurrentUser = userId.HasValue && article.ArticleLikes.Any(l => l.UserID == userId.Value),
                 RelatedArticles = await _context.Articles
                     .Where(a => a.ArticleID != id)
                     .OrderByDescending(a => a.PublishedAt)
